@@ -1,5 +1,11 @@
 # 🔴 Recon Framework – Attack Surface Mapper
 
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![Docker](https://img.shields.io/badge/Docker-Ready-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Status](https://img.shields.io/badge/Status-Active-success)
+![Security](https://img.shields.io/badge/Domain-Cybersecurity-red)
+
 A modular, high-performance reconnaissance tool designed for security testing and attack surface discovery.
 
 ---
