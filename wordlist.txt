@@ -1,0 +1,11 @@
+WWW
+api
+admin
+dev
+test
+mail
+staging
+beta
+thisdoesnotexist123
+fakeadminpanel
+randomsubdomainxyz
