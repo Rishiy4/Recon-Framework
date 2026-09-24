@@ -1,5 +1,6 @@
 import nmap
 
+
 def scan_ports(target):
 
     scanner = nmap.PortScanner()

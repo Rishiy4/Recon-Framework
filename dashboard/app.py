@@ -1,6 +1,7 @@
-from flask import Flask, render_template_string
 import json
 import os
+
+from flask import Flask, render_template_string
 
 app = Flask(__name__)
 

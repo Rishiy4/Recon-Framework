@@ -1,6 +1,7 @@
 import dns.resolver
 import requests
 
+
 def is_alive(domain):
 
     try:

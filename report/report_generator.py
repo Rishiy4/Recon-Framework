@@ -1,6 +1,6 @@
+import datetime
 import json
 import os
-import datetime
 
 
 def generate_report(target, scan_results, dir_results):

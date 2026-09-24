@@ -29,11 +29,7 @@ class Target:
         try:
             ip = ip_address(value)
 
-            target_type = (
-                TargetType.IPV4
-                if ip.version == 4
-                else TargetType.IPV6
-            )
+            target_type = TargetType.IPV4 if ip.version == 4 else TargetType.IPV6
 
             return cls(
                 host=str(ip),
@@ -45,18 +41,22 @@ class Target:
 
         # For domains and URLs, provide a scheme-relative input
         # when the user did not specify a scheme.
-        parsed = urlparse(
-            value if "://" in value else f"//{value}"
-        )
+        parsed = urlparse(value if "://" in value else f"//{value}")
 
         host = parsed.hostname
 
         if not host:
             raise ValueError(f"Invalid target: {value}")
 
+        try:
+            ip = ip_address(host)
+            target_type = TargetType.IPV4 if ip.version == 4 else TargetType.IPV6
+        except ValueError:
+            target_type = TargetType.DOMAIN
+
         return cls(
             host=host,
-            target_type=TargetType.DOMAIN,
+            target_type=target_type,
             scheme=parsed.scheme or None,
             port=parsed.port,
         )
@@ -71,3 +71,17 @@ class Target:
     @property
     def is_domain(self) -> bool:
         return self.target_type == TargetType.DOMAIN
+
+    @property
+    def base_url(self) -> str:
+        scheme = self.scheme or "http"
+
+        host = self.host
+
+        if self.target_type == TargetType.IPV6:
+            host = f"[{host}]"
+
+        if self.port is not None:
+            return f"{scheme}://{host}:{self.port}"
+
+        return f"{scheme}://{host}"
