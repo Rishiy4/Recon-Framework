@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Hosts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header__title">Hosts</h1>
+  <span class="page-header__badge badge badge--info">{{ report.hosts | length }} host{% if report.hosts | length != 1 %}s{% endif %}</span>
+</div>
+
+{% if report.hosts %}
+  {% for host in report.hosts %}
+  <section class="host-card" id="host-{{ loop.index }}">
+    <div class="host-card__header">
+      <span class="host-card__name mono">{{ host.host }}</span>
+      <span class="badge badge--accent">{{ host.ports | length }} port{% if host.ports | length != 1 %}s{% endif %}</span>
+      <span class="badge badge--green">{{ host.paths | length }} path{% if host.paths | length != 1 %}s{% endif %}</span>
+    </div>
+
+    <!-- Ports sub-table -->
+    <div class="host-card__section">
+      <h3 class="host-card__sub-title">Open Ports</h3>
+      {% if host.ports %}
+      <div class="table-wrap">
+        <table class="data-table data-table--compact">
+          <thead>
+            <tr><th>Port</th><th>Service</th><th>Product</th><th>Version</th></tr>
+          </thead>
+          <tbody>
+            {% for p in host.ports %}
+            <tr>
+              <td class="mono">{{ p.port }}</td>
+              <td><span class="badge badge--info">{{ p.service }}</span></td>
+              <td>{{ p.product }}</td>
+              <td class="muted">{{ p.version }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="empty-notice">No open ports recorded for this host.</p>
+      {% endif %}
+    </div>
+
+    <!-- Paths sub-table -->
+    <div class="host-card__section">
+      <h3 class="host-card__sub-title">Discovered Web Paths</h3>
+      {% if host.paths %}
+      <div class="table-wrap">
+        <table class="data-table data-table--compact">
+          <thead>
+            <tr><th>URL</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for path in host.paths %}
+            <tr>
+              <td class="mono url-cell">{{ path.url }}</td>
+              <td><span class="badge {{ path.status_class }}">{{ path.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="empty-notice">No web paths recorded for this host.</p>
+      {% endif %}
+    </div>
+
+  </section>
+  {% endfor %}
+
+{% else %}
+  <p class="empty-notice">No hosts found in this report.</p>
+{% endif %}
+{% endblock %}

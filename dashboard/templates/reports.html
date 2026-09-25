@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header__title">Available Reports</h1>
+  <span class="page-header__badge badge badge--info">{{ reports | length }} report{% if reports | length != 1 %}s{% endif %}</span>
+</div>
+
+{% if reports %}
+<div class="table-wrap">
+  <table class="data-table" id="reports-table">
+    <thead>
+      <tr>
+        <th>Filename</th>
+        <th>Target</th>
+        <th>Timestamp</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+      <tr {% if r.filename == selected %}class="row--selected"{% endif %}>
+        <td class="mono">{{ r.filename }}</td>
+        <td class="mono">{{ r.target or "—" }}</td>
+        <td class="muted">{{ r.timestamp or "—" }}</td>
+        <td>
+          <a class="btn btn--sm" href="{{ url_for('overview', report=r.filename) }}">View</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">&#128194;</div>
+    <p class="empty-state__msg">No reports found in the <span class="mono">reports/</span> directory.</p>
+    <p class="muted">Run a scan with <span class="mono">python main.py &lt;target&gt;</span> to generate a report.</p>
+  </div>
+{% endif %}
+{% endblock %}

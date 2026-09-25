@@ -1,10 +1,12 @@
 import argparse
 import time
+from datetime import UTC, datetime
 
 from rich.console import Console
 
 from recon.dir_fuzzer import fuzz_directories
 from recon.port_scanner import scan_ports
+from recon.results import HostResult, PathResult, PortResult, ScanResult
 from recon.subdomain_enum import enumerate_subdomains
 from recon.target import Target
 from report.report_generator import generate_report
@@ -92,10 +94,28 @@ def main():
 
     console.print("\n[bold magenta]⚔️ Port Scanning Phase[/bold magenta]\n")
 
-    scan_results = {}
+    scan_results = ScanResult(
+        target=target,
+        started_at=datetime.now(UTC),
+    )
 
     for host in live:
-        scan_results[host] = scan_ports(host)
+        ports = scan_ports(host)
+
+        host_result = HostResult(
+            host=host,
+            ports=[
+                PortResult(
+                    port=port["port"],
+                    service=port["service"],
+                    product=port["product"],
+                    version=port["version"],
+                )
+                for port in ports
+            ],
+        )
+
+        scan_results.hosts.append(host_result)
 
     # ==============================
     # Directory Discovery
@@ -103,22 +123,42 @@ def main():
 
     console.print("\n[bold green]🔍 Directory Discovery Phase[/bold green]\n")
 
-    dir_results = {}
+    for host_result in scan_results.hosts:
+        web_ports = [
+            port for port in host_result.ports if port.service in {"http", "https"}
+        ]
 
-    for host in live:
-        dir_results[host] = fuzz_directories(
-            target,
-            args.wordlist,
-            args.threads,
-        )
+        for port in web_ports:
+            scheme = port.service
+
+            web_target = Target(
+                host=host_result.host,
+                target_type=target.target_type,
+                scheme=scheme,
+                port=port.port,
+            )
+
+            directories = fuzz_directories(
+                web_target,
+                args.wordlist,
+                args.threads,
+            )
+
+            host_result.paths.extend(
+                PathResult(
+                    url=directory["url"],
+                    status=directory["status"],
+                )
+                for directory in directories
+            )
 
     # ==============================
     # Summary
     # ==============================
 
-    total_ports = sum(len(ports) for ports in scan_results.values())
+    total_ports = sum(len(host.ports) for host in scan_results.hosts)
 
-    total_paths = sum(len(paths) for paths in dir_results.values())
+    total_paths = sum(len(host.paths) for host in scan_results.hosts)
 
     console.print("\n[bold blue]📊 Recon Summary[/bold blue]\n")
 
@@ -139,20 +179,20 @@ def main():
 
     console.print("\n[bold]Open Ports & Services:[/bold]")
 
-    for host, ports in scan_results.items():
-        if ports:
-            console.print(f"\n[cyan]{host}[/cyan]")
+    for host_result in scan_results.hosts:
+        if host_result.ports:
+            console.print(f"\n[cyan]{host_result.host}[/cyan]")
 
-            for port in ports:
+            for port in host_result.ports:
                 console.print(
-                    f"   → Port {port['port']} | "
-                    f"{port['service']} "
-                    f"{port['product']} "
-                    f"{port['version']}"
+                    f"   → Port {port.port} | "
+                    f"{port.service} "
+                    f"{port.product} "
+                    f"{port.version}"
                 )
 
         else:
-            console.print(f"\n{host} → No open ports")
+            console.print(f"\n{host_result.host} → No open ports")
 
     # ==============================
     # Discovered Paths
@@ -160,25 +200,21 @@ def main():
 
     console.print("\n[bold]Discovered Paths:[/bold]")
 
-    for host, directories in dir_results.items():
-        if directories:
-            console.print(f"\n[cyan]{host}[/cyan]")
+    for host_result in scan_results.hosts:
+        if host_result.paths:
+            console.print(f"\n[cyan]{host_result.host}[/cyan]")
 
-            for directory in directories:
-                console.print(f"   → {directory['url']} ({directory['status']})")
+            for path in host_result.paths:
+                console.print(f"   → {path.url} ({path.status})")
 
         else:
-            console.print(f"\n{host} → No paths found")
+            console.print(f"\n{host_result.host} → No paths found")
 
     # ==============================
     # Report
     # ==============================
 
-    generate_report(
-        target.host,
-        scan_results,
-        dir_results,
-    )
+    generate_report(scan_results)
 
     end_time = time.time()
 

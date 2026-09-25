@@ -1,7 +1,8 @@
-from recon.target import Target
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
+
+from recon.target import Target
 
 # Extensions to test
 EXTENSIONS = ["", ".php", ".html", ".json", ".txt", ".bak", ".zip"]

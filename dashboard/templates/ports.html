@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Ports &amp; Services{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header__title">Ports &amp; Services</h1>
+  <span class="page-header__badge badge badge--accent">{{ flat_ports | length }} open port{% if flat_ports | length != 1 %}s{% endif %}</span>
+</div>
+
+{% if flat_ports %}
+<div class="table-wrap">
+  <table class="data-table" id="ports-table">
+    <thead>
+      <tr>
+        <th data-sort="host">Host</th>
+        <th data-sort="port">Port</th>
+        <th data-sort="service">Service</th>
+        <th data-sort="product">Product</th>
+        <th data-sort="version">Version</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in flat_ports %}
+      <tr>
+        <td class="mono">{{ p.host }}</td>
+        <td class="mono">{{ p.port }}</td>
+        <td><span class="badge badge--info">{{ p.service }}</span></td>
+        <td>{{ p.product }}</td>
+        <td class="muted">{{ p.version }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="table-note">
+  Product and version data is captured by nmap service detection.
+  A dash (—) means the value was not returned by the scanner.
+</p>
+
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">&#128270;</div>
+    <p class="empty-state__msg">No open ports were recorded in this report.</p>
+    <p class="muted">The scanner may have found no open ports, or the target was not reachable.</p>
+  </div>
+{% endif %}
+{% endblock %}

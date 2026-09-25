@@ -7,11 +7,11 @@ def is_alive(domain):
     try:
         requests.get(f"http://{domain}", timeout=2)
         return True
-    except:
+    except requests.RequestException:
         try:
             requests.get(f"https://{domain}", timeout=2)
             return True
-        except:
+        except requests.RequestException:
             return False
 
 
@@ -40,7 +40,7 @@ def enumerate_subdomains(domain, wordlist_file):
                 print(f"[!] NO RESPONSE: {full_domain}")
                 dead_count += 1
 
-        except:
+        except dns.exception.DNSException:
             print(f"[-] DEAD (DNS FAIL): {full_domain}")
             dead_count += 1
 

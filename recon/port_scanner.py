@@ -28,25 +28,28 @@ def scan_ports(target):
                     port_data = scanner[host][proto][port]
 
                     if port_data["state"] == "open":
-
                         service = port_data.get("name", "")
                         product = port_data.get("product", "")
                         version = port_data.get("version", "")
 
-                        print(f"[🔥] {host}:{port} OPEN → {service} {product} {version}")
+                        print(
+                            f"[🔥] {host}:{port} OPEN → {service} {product} {version}"
+                        )
 
-                        open_ports.append({
-                            "port": port,
-                            "service": service,
-                            "product": product,
-                            "version": version
-                        })
+                        open_ports.append(
+                            {
+                                "port": port,
+                                "service": service,
+                                "product": product,
+                                "version": version,
+                            }
+                        )
 
         if not open_ports:
             print(f"[-] No open ports found on {target}")
 
         return open_ports
 
-    except Exception as e:
+    except nmap.PortScannerError as e:
         print(f"[!] Error scanning {target}: {e}")
         return []
