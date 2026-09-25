@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Web Surface{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header__title">Web Attack Surface</h1>
+  <span class="page-header__badge badge badge--green">{{ flat_paths | length }} path{% if flat_paths | length != 1 %}s{% endif %} discovered</span>
+</div>
+
+<div class="notice notice--info">
+  <strong>Read-only view.</strong>
+  URLs listed here are discovered paths from the reconnaissance scan.
+  This dashboard does not request, probe, or interact with these endpoints.
+</div>
+
+{% if flat_paths %}
+
+<!-- Status legend -->
+<div class="legend">
+  <span class="badge status-2xx">200 Reachable</span>
+  <span class="badge status-3xx">301/302 Redirect</span>
+  <span class="badge status-403">403 Forbidden</span>
+  <span class="badge status-4xx">4xx Client Error</span>
+  <span class="badge status-5xx">5xx Server Error</span>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table" id="web-table">
+    <thead>
+      <tr>
+        <th data-sort="host">Host</th>
+        <th data-sort="url">URL</th>
+        <th data-sort="status">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for path in flat_paths %}
+      <tr>
+        <td class="mono">{{ path.host }}</td>
+        <td class="mono url-cell">{{ path.url }}</td>
+        <td><span class="badge {{ path.status_class }}">{{ path.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="table-note">
+  HTTP status codes reflect what the scanner observed at scan time.
+  They are informational only and do not indicate exploitability.
+</p>
+
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">&#127760;</div>
+    <p class="empty-state__msg">No web paths were discovered in this report.</p>
+    <p class="muted">Either no HTTP/HTTPS ports were found, or the directory fuzzer returned no results.</p>
+  </div>
+{% endif %}
+{% endblock %}

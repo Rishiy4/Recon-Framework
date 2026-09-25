@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Subdomains{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header__title">Subdomains</h1>
+</div>
+
+{% if report.target_type == "ip" %}
+<!-- IP target: subdomain enumeration was never applicable -->
+<div class="notice notice--neutral">
+  <strong>Not applicable.</strong>
+  Subdomain enumeration is not applicable to an IP address target
+  (<span class="mono">{{ report.target }}</span>).
+  Subdomains belong to domain names, not raw IP addresses.
+</div>
+
+{% else %}
+<!-- Domain target: data was not serialised into the report -->
+<div class="notice notice--warn">
+  <strong>Data not available.</strong>
+  Subdomain enumeration results were not included in this report file.
+</div>
+<p>
+  The reconnaissance engine performs subdomain enumeration for domain targets,
+  but the current report generator does not serialise that data into the JSON report.
+  Re-run the scan to capture subdomain data in a future report format.
+</p>
+<p>
+  If subdomains were found during the scan, they will have been used as
+  additional live targets and their hosts, ports, and web paths will appear in
+  the <a href="{{ url_for('hosts', report=selected) }}">Hosts</a> and
+  <a href="{{ url_for('web', report=selected) }}">Web Surface</a> sections.
+</p>
+{% endif %}
+
+<!-- Show any hosts that look like subdomains of the target domain -->
+{% if report.target_type == "domain" and report.hosts %}
+  {% set ns = namespace(sub_hosts=[]) %}
+  {% for host in report.hosts %}
+    {% if host.host != report.target and report.target in host.host %}
+      {% set ns.sub_hosts = ns.sub_hosts + [host] %}
+    {% endif %}
+  {% endfor %}
+
+  {% if ns.sub_hosts %}
+  <section class="section">
+    <h2 class="section__title">Inferred Subdomains (from Host List)</h2>
+    <p class="muted">
+      These hosts appear in the port/directory scan results and look like
+      subdomains of <span class="mono">{{ report.target }}</span>.
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Hostname</th><th>Ports</th><th>Web Paths</th></tr>
+        </thead>
+        <tbody>
+          {% for host in ns.sub_hosts %}
+          <tr>
+            <td class="mono">{{ host.host }}</td>
+            <td>{{ host.ports | length }}</td>
+            <td>{{ host.paths | length }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

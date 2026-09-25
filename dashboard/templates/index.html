@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header__title">Overview</h1>
+  <span class="page-header__badge badge badge--info">{{ report.timestamp or "—" }}</span>
+</div>
+
+<!-- ===== STAT CARDS ===== -->
+<section class="card-grid">
+
+  <div class="stat-card">
+    <div class="stat-card__label">Target</div>
+    <div class="stat-card__value stat-card__value--target">{{ report.target }}</div>
+    <div class="stat-card__sub">
+      {% if report.target_type == "ip" %}
+        <span class="badge badge--warn">IP Address</span>
+      {% else %}
+        <span class="badge badge--info">Domain</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__label">Hosts Discovered</div>
+    <div class="stat-card__value">{{ stats.host_count }}</div>
+    <div class="stat-card__sub">unique hosts</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__label">Open Ports</div>
+    <div class="stat-card__value stat-card__value--accent">{{ stats.port_count }}</div>
+    <div class="stat-card__sub">across all hosts</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__label">Web Paths Found</div>
+    <div class="stat-card__value stat-card__value--green">{{ stats.path_count }}</div>
+    <div class="stat-card__sub">discovered endpoints</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__label">Reports Available</div>
+    <div class="stat-card__value">{{ reports | length }}</div>
+    <div class="stat-card__sub">in reports/</div>
+  </div>
+
+</section>
+
+<!-- ===== HOST SUMMARY TABLE ===== -->
+<section class="section">
+  <h2 class="section__title">Host Summary</h2>
+
+  {% if report.hosts %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Host</th>
+          <th>Open Ports</th>
+          <th>Web Paths</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for host in report.hosts %}
+        <tr>
+          <td class="mono">{{ host.host }}</td>
+          <td>
+            {% if host.ports %}
+              <span class="badge badge--accent">{{ host.ports | length }}</span>
+            {% else %}
+              <span class="badge badge--muted">0</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if host.paths %}
+              <span class="badge badge--green">{{ host.paths | length }}</span>
+            {% else %}
+              <span class="badge badge--muted">0</span>
+            {% endif %}
+          </td>
+          <td>
+            <a class="btn btn--sm" href="{{ url_for('hosts', report=selected) }}#host-{{ loop.index }}">Inspect</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty-notice">No hosts found in this report.</p>
+  {% endif %}
+</section>
+
+<!-- ===== SCAN METADATA ===== -->
+<section class="section">
+  <h2 class="section__title">Scan Metadata</h2>
+  <dl class="meta-list">
+    <dt>Report file</dt><dd class="mono">{{ selected }}</dd>
+    <dt>Target</dt><dd class="mono">{{ report.target }}</dd>
+    <dt>Target type</dt>
+    <dd>
+      {% if report.target_type == "ip" %}IP Address{% else %}Domain{% endif %}
+    </dd>
+    <dt>Timestamp</dt><dd>{{ report.timestamp or "—" }}</dd>
+    <dt>Duration</dt><dd class="muted">Not included in report</dd>
+    <dt>Subdomain data</dt><dd class="muted">Not included in report</dd>
+  </dl>
+</section>
+{% endblock %}

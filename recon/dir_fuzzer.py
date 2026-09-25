@@ -1,27 +1,25 @@
-import requests
 from concurrent.futures import ThreadPoolExecutor
+
+import requests
+
+from recon.target import Target
 
 # Extensions to test
 EXTENSIONS = ["", ".php", ".html", ".json", ".txt", ".bak", ".zip"]
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0"
-}
+HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 
-def check_path(target, word, ext):
+def check_path(target: Target, word: str, ext: str):
 
-    url = f"http://{target}/{word}{ext}"
+    url = f"{target.base_url}/{word}{ext}"
 
     try:
         response = requests.get(url, headers=HEADERS, timeout=3)
 
         if response.status_code in [200, 301, 302, 403]:
             print(f"[🔥] FOUND → {url} ({response.status_code})")
-            return {
-                "url": url,
-                "status": response.status_code
-            }
+            return {"url": url, "status": response.status_code}
 
     except requests.exceptions.RequestException:
         pass
@@ -29,9 +27,9 @@ def check_path(target, word, ext):
     return None
 
 
-def fuzz_directories(target, wordlist_file, threads=40):
+def fuzz_directories(target: Target, wordlist_file, threads=40):
 
-    print(f"\n[+] Directory fuzzing on {target} (smart + threaded)...\n")
+    print(f"\n[+] Directory fuzzing on {target.base_url}  (smart + threaded)...\n")
 
     found_paths = []
 

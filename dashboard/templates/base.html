@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Recon Framework{% endblock %} — Attack Surface Mapper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ============================================================
+     TOP NAV  —  The Archive Gate
+     ============================================================ -->
+<header class="topnav">
+  <div class="topnav__brand">
+    <span class="topnav__title">Recon Framework</span>
+    <span class="topnav__sub">Attack Surface Mapper</span>
+  </div>
+
+  <nav class="topnav__links" id="nav-links" role="navigation" aria-label="Primary">
+    <a href="{{ url_for('overview',   report=selected|default('')) }}" class="navlink {% if active=='overview'   %}navlink--active{% endif %}">Overview</a>
+    <a href="{{ url_for('hosts',      report=selected|default('')) }}" class="navlink {% if active=='hosts'      %}navlink--active{% endif %}">Hosts</a>
+    <a href="{{ url_for('ports',      report=selected|default('')) }}" class="navlink {% if active=='ports'      %}navlink--active{% endif %}">Ports &amp; Services</a>
+    <a href="{{ url_for('web',        report=selected|default('')) }}" class="navlink {% if active=='web'        %}navlink--active{% endif %}">Web Surface</a>
+    <a href="{{ url_for('subdomains', report=selected|default('')) }}" class="navlink {% if active=='subdomains' %}navlink--active{% endif %}">Subdomains</a>
+    <a href="{{ url_for('reports_index') }}"                           class="navlink {% if active=='reports'    %}navlink--active{% endif %}">Reports</a>
+  </nav>
+
+  <button class="topnav__hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+</header>
+
+<!-- Thin decorative divider beneath nav -->
+<div class="rune-divider" aria-hidden="true"></div>
+
+<!-- ============================================================
+     REPORT SELECTOR BAR  —  Active Tome
+     ============================================================ -->
+{% if reports %}
+<div class="report-bar">
+  <label class="report-bar__label" for="report-select">Active report</label>
+  <form method="get" action="{{ request.path }}" class="report-bar__form">
+    <select class="report-bar__select" id="report-select" name="report" onchange="this.form.submit()">
+      {% for r in reports %}
+        <option value="{{ r.filename }}" {% if r.filename == selected %}selected{% endif %}>
+          {{ r.filename }}{% if r.target %} — {{ r.target }}{% endif %}
+        </option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn btn--sm">Go</button></noscript>
+  </form>
+</div>
+{% endif %}
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ============================================================
+     FOOTER  —  The Archive's Mark
+     ============================================================ -->
+<footer class="footer">
+  <span>Recon Framework &mdash; Attack Surface Mapper &mdash; Read-only intelligence archive</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
